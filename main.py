@@ -153,23 +153,28 @@ def solve_all(data):
 
 
 def main():
+    # Grading mounts the case at /input and collects /output; the local
+    # process driver instead stages them under MAKEFUN_INPUT_DIR /
+    # MAKEFUN_OUTPUT_DIR. Honour the env vars when set, else the mounts.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     in_path = None
     out_path = None
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         names = []
     for name in names:
         if name.endswith(".in"):
-            in_path = "/input/" + name
-            out_path = "/output/" + name[:-3] + ".out"
+            in_path = os.path.join(in_dir, name)
+            out_path = os.path.join(out_dir, name[:-3] + ".out")
             break
     if in_path is not None:
         with open(in_path, "rb") as f:
             data = f.read()
         result = solve_all(data)
         try:
-            os.makedirs("/output", exist_ok=True)
+            os.makedirs(out_dir, exist_ok=True)
         except OSError:
             pass
         with open(out_path, "wb") as f:
